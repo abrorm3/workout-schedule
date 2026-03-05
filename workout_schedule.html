@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренировочный График — 3 дня</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --border: #2a2a30;
+    --accent1: #e8ff3c;
+    --accent2: #ff5c3a;
+    --accent3: #3af0ff;
+    --text: #f0eee8;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    padding: 60px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,255,60,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 10vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -1px;
+    color: var(--text);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+  h1 span {
+    color: var(--accent1);
+    -webkit-text-stroke: 1px var(--accent1);
+  }
+  .header-sub {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.35s;
+  }
+
+  /* WEEK ROW */
+  .week-row {
+    display: flex;
+    gap: 0;
+    padding: 0 40px;
+    margin-bottom: 0;
+    border-top: 1px solid var(--border);
+  }
+  .week-dot {
+    flex: 1;
+    padding: 14px 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+    transition: color 0.3s;
+  }
+  .week-dot:last-child { border-right: none; }
+  .week-dot.active { color: var(--accent1); }
+
+  /* DAYS GRID */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    padding: 0 40px 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .day-card {
+    border-right: 1px solid var(--border);
+    padding: 40px 32px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+  .day-card:last-child { border-right: none; }
+  .day-card:nth-child(1) { animation-delay: 0.5s; }
+  .day-card:nth-child(2) { animation-delay: 0.65s; }
+  .day-card:nth-child(3) { animation-delay: 0.8s; }
+
+  .day-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    line-height: 1;
+    color: var(--border);
+    margin-bottom: 4px;
+    user-select: none;
+  }
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .day-card:nth-child(1) .day-name { color: var(--accent1); }
+  .day-card:nth-child(2) .day-name { color: var(--accent2); }
+  .day-card:nth-child(3) .day-name { color: var(--accent3); }
+
+  .day-focus {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  /* MUSCLE BADGES */
+  .muscle-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .badge {
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .day-card:nth-child(1) .badge { background: rgba(232,255,60,0.1); color: var(--accent1); border: 1px solid rgba(232,255,60,0.2); }
+  .day-card:nth-child(2) .badge { background: rgba(255,92,58,0.1); color: var(--accent2); border: 1px solid rgba(255,92,58,0.2); }
+  .day-card:nth-child(3) .badge { background: rgba(58,240,255,0.1); color: var(--accent3); border: 1px solid rgba(58,240,255,0.2); }
+
+  /* EXERCISES */
+  .exercises {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .exercise-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+  .exercise-item:hover {
+    transform: translateX(4px);
+  }
+  .day-card:nth-child(1) .exercise-item:hover { border-color: var(--accent1); }
+  .day-card:nth-child(2) .exercise-item:hover { border-color: var(--accent2); }
+  .day-card:nth-child(3) .exercise-item:hover { border-color: var(--accent3); }
+
+  .exercise-img-wrap {
+    width: 100%;
+    height: 160px;
+    overflow: hidden;
+    position: relative;
+    background: #111;
+  }
+  .exercise-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%);
+    transition: transform 0.5s ease, filter 0.4s;
+  }
+  .exercise-item:hover .exercise-img-wrap img {
+    transform: scale(1.05);
+    filter: grayscale(0%);
+  }
+
+  /* accent bar on top of image */
+  .exercise-img-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60px;
+    background: linear-gradient(transparent, var(--surface));
+  }
+
+  .exercise-info {
+    padding: 14px 16px 16px;
+  }
+  .exercise-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .exercise-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .exercise-sets {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .exercise-sets strong {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .day-card:nth-child(1) .exercise-sets strong { color: var(--accent1); }
+  .day-card:nth-child(2) .exercise-sets strong { color: var(--accent2); }
+  .day-card:nth-child(3) .exercise-sets strong { color: var(--accent3); }
+
+  .exercise-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tag-compound { background: rgba(255,255,255,0.07); color: #ccc; }
+  .tag-isolation { background: rgba(255,255,255,0.04); color: #888; }
+
+  /* FOOTER */
+  .footer-bar {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0;
+  }
+  .footer-tip {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+  .footer-tip span {
+    color: var(--accent1);
+    font-weight: 600;
+  }
+  .rest-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rest-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent1);
+    animation: pulse 2s infinite;
+  }
+
+  /* BODY MAP SECTION */
+  .body-map-section {
+    padding: 0 40px 40px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+  .body-map-card {
+    border-right: 1px solid var(--border);
+    padding: 28px 32px;
+  }
+  .body-map-card:last-child { border-right: none; }
+  .body-map-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .muscle-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .muscle-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #ccc;
+  }
+  .muscle-list li::before {
+    content: '';
+    display: block;
+    width: 20px; height: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .day-card-map:nth-child(1) .muscle-list li::before { background: var(--accent1); }
+  .day-card-map:nth-child(2) .muscle-list li::before { background: var(--accent2); }
+  .day-card-map:nth-child(3) .muscle-list li::before { background: var(--accent3); }
+
+  /* Human SVG diagram */
+  .human-fig {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 0 0 20px;
+  }
+  .human-fig svg { height: 140px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .days-grid, .body-map-section { grid-template-columns: 1fr; }
+    .day-card, .body-map-card { border-right: none; border-bottom: 1px solid var(--border); }
+    .week-row { display: none; }
+    header { padding: 40px 24px 30px; }
+    .days-grid, .body-map-section, .footer-bar { padding-left: 24px; padding-right: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Программа тренировок</div>
+  <h1>ТРЕНИ<span>РОВКА</span><br>3 ДНЯ</h1>
+  <p class="header-sub">Сплит-программа для максимального роста мышц · Понедельник / Среда / Пятница</p>
+</header>
+
+<div class="week-row">
+  <div class="week-dot active">Пн</div>
+  <div class="week-dot">Вт</div>
+  <div class="week-dot active">Ср</div>
+  <div class="week-dot">Чт</div>
+  <div class="week-dot active">Пт</div>
+  <div class="week-dot">Сб</div>
+  <div class="week-dot">Вс</div>
+</div>
+
+<div class="days-grid">
+
+  <!-- DAY 1 -->
+  <div class="day-card">
+    <div class="day-number">01</div>
+    <div class="day-name">ГРУДЬ + ТРИЦЕПС</div>
+    <div class="day-focus">Понедельник · Толкающий день</div>
+    <div class="muscle-badges">
+      <span class="badge">Большая грудная</span>
+      <span class="badge">Трицепс</span>
+      <span class="badge">Передн. дельта</span>
+    </div>
+    <div class="exercises">
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80" alt="Жим лёжа">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Жим штанги лёжа</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>4×8–10</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1598971639058-fab3c3109a52?w=600&q=80" alt="Разводка">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Разводка гантелей лёжа</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×12</strong> повторений</div>
+            <span class="exercise-tag tag-isolation">Изоляция</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1530822847156-5df684ec5933?w=600&q=80" alt="Жим в наклоне">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Жим гантелей в наклоне</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×10–12</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=600&q=80" alt="Отжимания на брусьях">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Отжимания на брусьях (трицепс)</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×10–12</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80" alt="Жим узким хватом">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Блочные жимы вниз (трицепс)</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×15</strong> повторений</div>
+            <span class="exercise-tag tag-isolation">Изоляция</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-card">
+    <div class="day-number">02</div>
+    <div class="day-name">СПИНА + БИЦЕПС</div>
+    <div class="day-focus">Среда · Тянущий день</div>
+    <div class="muscle-badges">
+      <span class="badge">Широчайшая</span>
+      <span class="badge">Трапеция</span>
+      <span class="badge">Бицепс</span>
+    </div>
+    <div class="exercises">
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&q=80" alt="Подтягивания">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Подтягивания широким хватом</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>4×6–10</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80" alt="Тяга штанги в наклоне">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Тяга штанги в наклоне</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>4×8–10</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1521804906057-1df8fdb718b7?w=600&q=80" alt="Тяга верхнего блока">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Тяга верхнего блока к груди</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×12</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1581009137042-c552e485697a?w=600&q=80" alt="Тяга гантели одной рукой">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Тяга гантели одной рукой</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×12</strong> повторений</div>
+            <span class="exercise-tag tag-isolation">Изоляция</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1600881333168-2ef49b341f30?w=600&q=80" alt="Сгибание на бицепс">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Сгибание рук с гантелями (бицепс)</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×12–15</strong> повторений</div>
+            <span class="exercise-tag tag-isolation">Изоляция</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="day-card">
+    <div class="day-number">03</div>
+    <div class="day-name">НОГИ + ПЛЕЧИ</div>
+    <div class="day-focus">Пятница · День нижнего тела</div>
+    <div class="muscle-badges">
+      <span class="badge">Квадрицепс</span>
+      <span class="badge">Ягодичные</span>
+      <span class="badge">Дельты</span>
+      <span class="badge">Икры</span>
+    </div>
+    <div class="exercises">
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1574680178050-55c6a6a96e0a?w=600&q=80" alt="Приседания">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Приседания со штангой</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>4×8</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1597452485677-d661670d9640?w=600&q=80" alt="Жим ногами">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Жим ногами в тренажёре</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×12</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1591291621164-2c6367723315?w=600&q=80" alt="Выпады">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Выпады с гантелями</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>3×10</strong> на каждую</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1566241142559-40e1dab266c6?w=600&q=80" alt="Жим гантелей сидя">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Жим гантелей сидя (дельты)</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>4×10–12</strong> повторений</div>
+            <span class="exercise-tag tag-compound">Базовое</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-item">
+        <div class="exercise-img-wrap">
+          <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&q=80" alt="Подъём на икры">
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">Подъём на носки (икры)</div>
+          <div class="exercise-meta">
+            <div class="exercise-sets"><strong>4×20</strong> повторений</div>
+            <span class="exercise-tag tag-isolation">Изоляция</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- BODY MAP -->
+<div class="body-map-section">
+
+  <div class="body-map-card day-card-map" style="border-right:1px solid var(--border)">
+    <div class="body-map-label" style="color:var(--accent1)">День 1 — целевые мышцы</div>
+    <div class="human-fig">
+      <svg viewBox="0 0 80 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Head -->
+        <circle cx="40" cy="14" r="10" fill="#222"/>
+        <!-- Neck -->
+        <rect x="36" y="23" width="8" height="6" rx="2" fill="#222"/>
+        <!-- Torso -->
+        <rect x="22" y="29" width="36" height="40" rx="6" fill="#1a1a1a"/>
+        <!-- CHEST highlight -->
+        <rect x="25" y="32" width="30" height="22" rx="4" fill="rgba(232,255,60,0.25)" stroke="var(--accent1)" stroke-width="1.5"/>
+        <text x="40" y="46" text-anchor="middle" font-size="5" fill="var(--accent1)" font-family="sans-serif" font-weight="bold">ГРУДЬ</text>
+        <!-- Arms -->
+        <rect x="8" y="29" width="12" height="36" rx="5" fill="#1a1a1a"/>
+        <rect x="60" y="29" width="12" height="36" rx="5" fill="#1a1a1a"/>
+        <!-- Triceps highlight -->
+        <rect x="8" y="44" width="12" height="16" rx="4" fill="rgba(232,255,60,0.18)" stroke="var(--accent1)" stroke-width="1"/>
+        <rect x="60" y="44" width="12" height="16" rx="4" fill="rgba(232,255,60,0.18)" stroke="var(--accent1)" stroke-width="1"/>
+        <!-- Forearms -->
+        <rect x="9" y="66" width="10" height="24" rx="4" fill="#222"/>
+        <rect x="61" y="66" width="10" height="24" rx="4" fill="#222"/>
+        <!-- Legs -->
+        <rect x="24" y="70" width="14" height="48" rx="5" fill="#1a1a1a"/>
+        <rect x="42" y="70" width="14" height="48" rx="5" fill="#1a1a1a"/>
+        <!-- Calves -->
+        <rect x="25" y="118" width="12" height="28" rx="4" fill="#222"/>
+        <rect x="43" y="118" width="12" height="28" rx="4" fill="#222"/>
+      </svg>
+    </div>
+    <ul class="muscle-list">
+      <li>Большая грудная мышца</li>
+      <li>Передний пучок дельты</li>
+      <li>Трёхглавая мышца (трицепс)</li>
+    </ul>
+  </div>
+
+  <div class="body-map-card day-card-map" style="border-right:1px solid var(--border)">
+    <div class="body-map-label" style="color:var(--accent2)">День 2 — целевые мышцы</div>
+    <div class="human-fig">
+      <svg viewBox="0 0 80 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="14" r="10" fill="#222"/>
+        <rect x="36" y="23" width="8" height="6" rx="2" fill="#222"/>
+        <!-- Back / Torso (viewed from front, show lats) -->
+        <rect x="22" y="29" width="36" height="40" rx="6" fill="#1a1a1a"/>
+        <!-- Lats highlight -->
+        <path d="M22 35 Q14 50 22 68 L22 68" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round" fill="rgba(255,92,58,0.12)"/>
+        <path d="M58 35 Q66 50 58 68 L58 68" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round" fill="rgba(255,92,58,0.12)"/>
+        <text x="40" y="50" text-anchor="middle" font-size="5" fill="var(--accent2)" font-family="sans-serif" font-weight="bold">СПИНА</text>
+        <!-- Arms -->
+        <rect x="8" y="29" width="12" height="36" rx="5" fill="#1a1a1a"/>
+        <rect x="60" y="29" width="12" height="36" rx="5" fill="#1a1a1a"/>
+        <!-- Bicep highlight -->
+        <rect x="8" y="30" width="12" height="16" rx="4" fill="rgba(255,92,58,0.22)" stroke="var(--accent2)" stroke-width="1"/>
+        <rect x="60" y="30" width="12" height="16" rx="4" fill="rgba(255,92,58,0.22)" stroke="var(--accent2)" stroke-width="1"/>
+        <rect x="9" y="66" width="10" height="24" rx="4" fill="#222"/>
+        <rect x="61" y="66" width="10" height="24" rx="4" fill="#222"/>
+        <rect x="24" y="70" width="14" height="48" rx="5" fill="#1a1a1a"/>
+        <rect x="42" y="70" width="14" height="48" rx="5" fill="#1a1a1a"/>
+        <rect x="25" y="118" width="12" height="28" rx="4" fill="#222"/>
+        <rect x="43" y="118" width="12" height="28" rx="4" fill="#222"/>
+      </svg>
+    </div>
+    <ul class="muscle-list">
+      <li>Широчайшие мышцы спины</li>
+      <li>Трапециевидная мышца</li>
+      <li>Двуглавая мышца (бицепс)</li>
+      <li>Ромбовидная мышца</li>
+    </ul>
+  </div>
+
+  <div class="body-map-card day-card-map">
+    <div class="body-map-label" style="color:var(--accent3)">День 3 — целевые мышцы</div>
+    <div class="human-fig">
+      <svg viewBox="0 0 80 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="14" r="10" fill="#222"/>
+        <rect x="36" y="23" width="8" height="6" rx="2" fill="#222"/>
+        <rect x="22" y="29" width="36" height="40" rx="6" fill="#1a1a1a"/>
+        <!-- Shoulder highlight -->
+        <circle cx="20" cy="34" r="9" fill="rgba(58,240,255,0.2)" stroke="var(--accent3)" stroke-width="1.5"/>
+        <circle cx="60" cy="34" r="9" fill="rgba(58,240,255,0.2)" stroke="var(--accent3)" stroke-width="1.5"/>
+        <text x="40" y="50" text-anchor="middle" font-size="5" fill="var(--accent3)" font-family="sans-serif" font-weight="bold">ДЕЛЬТЫ</text>
+        <rect x="8" y="29" width="12" height="36" rx="5" fill="#1a1a1a"/>
+        <rect x="60" y="29" width="12" height="36" rx="5" fill="#1a1a1a"/>
+        <rect x="9" y="66" width="10" height="24" rx="4" fill="#222"/>
+        <rect x="61" y="66" width="10" height="24" rx="4" fill="#222"/>
+        <!-- Legs highlight -->
+        <rect x="24" y="70" width="14" height="48" rx="5" fill="rgba(58,240,255,0.18)" stroke="var(--accent3)" stroke-width="1.5"/>
+        <rect x="42" y="70" width="14" height="48" rx="5" fill="rgba(58,240,255,0.18)" stroke="var(--accent3)" stroke-width="1.5"/>
+        <text x="40" y="100" text-anchor="middle" font-size="5" fill="var(--accent3)" font-family="sans-serif" font-weight="bold">НОГИ</text>
+        <!-- Calves highlight -->
+        <rect x="25" y="118" width="12" height="28" rx="4" fill="rgba(58,240,255,0.12)" stroke="var(--accent3)" stroke-width="1"/>
+        <rect x="43" y="118" width="12" height="28" rx="4" fill="rgba(58,240,255,0.12)" stroke="var(--accent3)" stroke-width="1"/>
+      </svg>
+    </div>
+    <ul class="muscle-list">
+      <li>Квадрицепс</li>
+      <li>Ягодичные мышцы</li>
+      <li>Задняя поверхность бедра</li>
+      <li>Дельтовидные мышцы</li>
+      <li>Икроножная мышца</li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="footer-bar">
+  <p class="footer-tip">Отдых между подходами: <span>60–90 сек</span> · Разминка перед тренировкой: <span>10 мин</span></p>
+  <div class="rest-badge">
+    <div class="rest-dot"></div>
+    Вт, Чт, Сб, Вс — отдых
+  </div>
+</div>
+
+</body>
+</html>
